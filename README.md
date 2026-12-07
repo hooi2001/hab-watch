@@ -97,4 +97,4 @@ Optional environment variables (for Gemini AI explanations or custom Firebase/Ad
 - **Author & Originator:** **@kon** (`yeuhooi@gmail.com`)
 - **License:** [Apache License 2.0](./LICENSE) — free for anyone (researchers, universities, farmers, agencies) to use, study, fork, and deploy, provided you retain the copyright and [`NOTICE`](./NOTICE) attribution.
 - **How to Cite:** Use GitHub's **"Cite this repository"** button (powered by [`CITATION.cff`](./CITATION.cff)) or cite:
-  > `@kon (2026). HAB Watch: Deterministic Multi-Sensor Early Warning Framework for Tropical Malaysian Coastal Aquaculture (v1.0.0). GitHub. https://github.com/hooi2001/hab-watch`
+  > `@hooi2001 (2026). HAB Watch: Deterministic Multi-Sensor Early Warning Framework for Tropical Malaysian Coastal Aquaculture (v1.0.0). GitHub. https://github.com/hooi2001/hab-watch`
