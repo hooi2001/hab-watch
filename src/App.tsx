@@ -947,7 +947,10 @@ export default function App() {
   const showHealthWarningBanner = isAnySourceDegraded;
 
   // Check if system access is locked by the Gatekeeper
+  // Open-source edition defaults to open public access (no login wall) unless VITE_ENABLE_GATEKEEPER="true" is explicitly configured.
+  const isGatekeeperEnabledByEnv = import.meta.env.VITE_ENABLE_GATEKEEPER === 'true';
   const isLockedByGatekeeper =
+    isGatekeeperEnabledByEnv &&
     isGatekeeperActive &&
     !isAdminLoggedIn &&
     !currentUserSession?.isApproved &&

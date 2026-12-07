@@ -9,7 +9,7 @@ authors:
   - alias: "@kon"
     email: "yeuhooi@gmail.com"
 repository-code: "https://github.com/hooi2001/hab-watch"
-url: "https://johor-hab-watch.vercel.app"
+url: "https://hab-watch.vercel.app"
 keywords:
   - harmful-algal-blooms
   - aquaculture
