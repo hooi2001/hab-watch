@@ -1,0 +1,39 @@
+{
+  "modelName": "Random Forest & Logistic Biophysical Ensemble",
+  "trainedSamples": 1392,
+  "features": [
+    "rainDaily",
+    "rain7d",
+    "windSpeed",
+    "windCalmDays",
+    "sstAnomaly",
+    "chla",
+    "isCloudMasked"
+  ],
+  "featureImportances": {
+    "windCalmDays": 0.3324,
+    "chla": 0.1834,
+    "rain7d": 0.1621,
+    "sstAnomaly": 0.1536,
+    "windSpeed": 0.0937,
+    "rainDaily": 0.0633,
+    "isCloudMasked": 0.0115
+  },
+  "logisticWeights": {
+    "rainDaily": -0.001,
+    "rain7d": -0.0022,
+    "windSpeed": -0.0013,
+    "windCalmDays": -0.0133,
+    "sstAnomaly": 0.0493,
+    "chla": 0.017,
+    "isCloudMasked": -0.4729
+  },
+  "logisticIntercept": 0.0566,
+  "cvRocAucMean": 0.7805,
+  "cvRocAucStd": 0.0377,
+  "trainingMetrics": {
+    "rocAuc": 0.9058,
+    "positiveSamples": 480,
+    "negativeSamples": 912
+  }
+}

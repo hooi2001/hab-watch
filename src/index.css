@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+/* Leaflet Custom Coordinate Risk Popup */
+.custom-coordinate-risk-popup .leaflet-popup-content-wrapper {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1px solid #334155 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Nautical Sensor Buoy Animations & Styles */
+@keyframes buoy-ping {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  70%, 100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.strategic-hab-buoy-marker {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+.strategic-hab-buoy-marker:hover {
+  transform: translate(-50%, -50%) scale(1.18) !important;
+  z-index: 1000 !important;
+}
+
+/* Custom Glassmorphism Telemetry Card Tooltip */
+.custom-glass-telemetry-tooltip.leaflet-tooltip {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.custom-glass-telemetry-tooltip.leaflet-tooltip::before {
+  display: none !important;
+}
+
+/* Smooth Marine Water Contour Cells */
+.marine-contour-cell {
+  transition: fill 0.4s ease, fill-opacity 0.4s ease;
+}
+
+.custom-coordinate-risk-popup .leaflet-popup-content {
+  margin: 0 !important;
+  line-height: 1.4 !important;
+}
+
+.custom-coordinate-risk-popup .leaflet-popup-tip {
+  background: #0f172a !important;
+  border: 1px solid #334155 !important;
+}
+
+.custom-coordinate-risk-popup a.leaflet-popup-close-button {
+  color: #94a3b8 !important;
+  padding: 8px !important;
+  top: 4px !important;
+  right: 6px !important;
+}
+
+.custom-coordinate-risk-popup a.leaflet-popup-close-button:hover {
+  color: #ffffff !important;
+}
+
+/* Print optimization for Official HAB Bulletin */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  
+  header,
+  nav,
+  .print\:hidden {
+    display: none !important;
+  }
+  
+  #official-hab-bulletin-print {
+    box-shadow: none !important;
+    border: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+}

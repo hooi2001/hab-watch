@@ -1,0 +1,18 @@
+HAB Watch — Multi-Sensor Coastal Early-Warning Framework for Malaysian Aquaculture
+Copyright 2026 @kon (yeuhooi@gmail.com)
+
+This product was originally designed, conceived, and developed by @kon
+(yeuhooi@gmail.com | https://github.com/hooi2001/hab-watch).
+
+Licensed under the Apache License, Version 2.0 (the "License").
+Any redistribution, fork, derivative work, or hosted deployment must retain
+this NOTICE attribution in accordance with Section 4(d) of the Apache License 2.0.
+
+Open-Access Data Attribution:
+- Ocean Colour, Kd(490) & FLH: NOAA CoastWatch ERDDAP (VIIRS, Sentinel-3A OLCI, MODIS Aqua)
+- Sea Surface Temperature: NASA JPL MUR SST & NOAA Coral Reef Watch
+- Cloud-Penetrating Radar: Copernicus Sentinel-1 SAR (via NASA ASF DAAC)
+- Atmospheric Reanalysis & Hydrology: ECMWF ERA5 / Open-Meteo & Copernicus GloFAS
+- Transboundary Coastal Weather: National Environment Agency (NEA) Singapore (data.gov.sg v2)
+- Malaysian River Telemetry: Department of Irrigation and Drainage Malaysia (JPS PublicInfoBanjir)
+- Seasonal Baselines: Copernicus Marine Service (CMEMS 1982–2022)

@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use HAB Watch, its biophysical scoring methodology, or its verified Malaysian hindcast benchmark in research, policy, or aquaculture monitoring, please cite it as below."
+type: software
+title: "HAB Watch: Deterministic Multi-Sensor Early Warning Framework for Tropical Malaysian Coastal Aquaculture"
+version: 1.0.0
+date-released: 2026-12-07
+license: Apache-2.0
+authors:
+  - alias: "@kon"
+    email: "yeuhooi@gmail.com"
+repository-code: "https://github.com/hooi2001/hab-watch"
+url: "https://johor-hab-watch.vercel.app"
+keywords:
+  - harmful-algal-blooms
+  - aquaculture
+  - remote-sensing
+  - ocean-color
+  - early-warning-system
+  - malaysia
+  - johor-strait
+  - sentinel-3
+  - viirs
+abstract: >-
+  An open-source, deterministic, zero-fabrication multi-sensor decision-support
+  radar fusing 10 open-access satellite, radar, river hydrology, and transboundary
+  coastal weather feeds to provide 24-72 hour Harmful Algal Bloom (HAB) precursor
+  screening across Malaysia's 10 coastal aquaculture sectors and Causeway-split
+  Johor Strait sub-basins.
