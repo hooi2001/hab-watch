@@ -22,14 +22,9 @@ Because Malaysia's 4,675 km coastline cannot practically be sampled by boat ever
 
 ---
 
-## Live Demo & Open Knowledge Pack
+## Live Demo
 
 - **Live Open-Source Deployment:** https://hab-watch.vercel.app
-- **Print-Ready A1 Visual Poster (PDF):** [HAB_Watch_Scientific_Poster.pdf](./public/HAB_Watch_Scientific_Poster.pdf) · [High-Res PNG](./public/HAB_Watch_Scientific_Poster.png)
-- **4-Page Executive Concept Note (PDF):** [HAB_Watch_Executive_Concept_Note.pdf](./public/HAB_Watch_Executive_Concept_Note.pdf)
-- **10-Slide Executive Briefing Deck (PDF):** [HAB_Watch_DG_Executive_Briefing.pdf](./public/HAB_Watch_DG_Executive_Briefing.pdf)
-- **Peer-Review Scientific Manuscript (PDF):** [Johor_HAB_Watch_Peer_Review_Manuscript.pdf](./public/Johor_HAB_Watch_Peer_Review_Manuscript.pdf)
-- **System Architecture Diagram:** [HAB_Watch_System_Concept_Diagram.png](./public/HAB_Watch_System_Concept_Diagram.png)
 
 ---
 
