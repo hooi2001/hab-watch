@@ -201,11 +201,11 @@ export default function App() {
     return !isAdminAuthenticated();
   });
 
-  // Handler to toggle mode or prompt Admin 2FA login
+  // Handler to toggle mode (open-source edition allows free switching; private gated deployments require 2FA Admin login)
   const handleTogglePublicView = () => {
+    const requireAuth = import.meta.env.VITE_ENABLE_GATEKEEPER === 'true';
     if (isPublicView) {
-      // Switching from Public to Scientist View requires 2FA Admin login!
-      if (!isAdminLoggedIn) {
+      if (requireAuth && !isAdminLoggedIn) {
         setIsAdminLoginOpen(true);
         return;
       }
@@ -1331,8 +1331,8 @@ export default function App() {
               title={
                 isPublicView
                   ? isMalay
-                    ? 'Tukar ke Paparan Penuh Saintis (Memerlukan Pengesahan 2FA)'
-                    : 'Switch to Full Scientist View (Requires 2FA Admin Login)'
+                    ? 'Tukar ke Paparan Penuh Saintis (Kesihatan Sistem, Backtest & Validasi)'
+                    : 'Switch to Full Scientist View (System Health, Backtest & Validation)'
                   : isMalay
                   ? 'Tukar ke Paparan Awam (End-User)'
                   : 'Switch to Public Advisory View'

@@ -306,8 +306,8 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
               )}
             </div>
-          ) : (
-            /* Visitor Login / Access Request */
+          ) : import.meta.env.VITE_ENABLE_GATEKEEPER === 'true' ? (
+            /* Visitor Login / Access Request (only shown when institutional gatekeeper is enabled) */
             <button
               onClick={onOpenAccessRequest || onOpenAdminLogin}
               className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 hover:border-cyan-500/60 flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer shrink-0"
@@ -316,7 +316,7 @@ export const Header: React.FC<HeaderProps> = ({
               <Lock className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
               <span>{isMalay ? 'Log Masuk' : 'Sign In'}</span>
             </button>
-          )}
+          ) : null}
 
           {/* Professional Segmented Language Toggle */}
           <div className="inline-flex rounded-lg border border-slate-700 bg-slate-800/90 p-0.5 text-xs font-bold shadow-sm shrink-0">
