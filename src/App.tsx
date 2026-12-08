@@ -1867,7 +1867,18 @@ export default function App() {
           <SystemHealthView
             healthInfo={sourceHealth}
             fetchLogs={fetchLogs}
-            onRefreshLogs={() => setFetchLogs(getStoredFetchLogs())}
+            onRefreshLogs={() => {
+              const updatedLogs = getStoredFetchLogs();
+              setFetchLogs(updatedLogs);
+              const latestInd = indicators[indicators.length - 1];
+              setSourceHealth(
+                calculateSourceHealth(updatedLogs, latestInd?.date || null, {
+                  chlaValidPixelPct: latestInd?.chlaValidPixelPct ?? latestInd?.validPixelPct ?? null,
+                  kd490ValidPixelPct: latestInd?.kd490ValidPixelPct ?? null,
+                  sarCoveragePct: latestInd?.sarCoveragePct ?? 100.0,
+                })
+              );
+            }}
             lang={lang}
           />
         )}

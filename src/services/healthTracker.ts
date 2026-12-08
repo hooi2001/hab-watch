@@ -11,9 +11,15 @@ export function autoHealExistingLogs(): void {
     let changed = false;
 
     const todayIso = new Date().toISOString().split('T')[0];
-    // Drop legacy clamped 2026-11-03 entries from localStorage so fresh ERDDAP passes take effect immediately
+    const cutoffMs = Date.now() - 24 * 60 * 60 * 1000;
+    // Drop legacy clamped 2026-11-03 entries and stale logs older than 24h so fresh live/snapshot passes take effect immediately
     const filteredLogs = logs.filter((log) => {
       if ((log.source === 'chlorophyll' || log.source === 'sst') && log.dataDate === '2026-11-03') {
+        changed = true;
+        return false;
+      }
+      const ts = log.timestamp ? new Date(log.timestamp).getTime() : 0;
+      if (ts > 0 && ts < cutoffMs) {
         changed = true;
         return false;
       }
