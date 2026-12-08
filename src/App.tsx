@@ -97,6 +97,8 @@ import { CrossValidationView } from './components/CrossValidationView';
 import { RiskTrendLineChart } from './components/RiskTrendLineChart';
 import { DissolvedOxygenChart, ClickedSpotContext } from './components/DissolvedOxygenChart';
 import { TideChart } from './components/TideChart';
+import { ForwardForecastStrip } from './components/ForwardForecastStrip';
+import { compute72HourForwardForecast } from './services/forwardForecastService';
 import { SatelliteSensorMode } from './services/multiSensorFusionService';
 
 import {
@@ -269,6 +271,7 @@ export default function App() {
   const [isGatekeeperActive, setIsGatekeeperActive] = useState<boolean>(() => isGatekeeperEnforced());
   const [isGuestPreview, setIsGuestPreview] = useState<boolean>(false);
   const [selectedSpot, setSelectedSpot] = useState<ClickedSpotContext | null>(null);
+  const [showDriftOnMap, setShowDriftOnMap] = useState<boolean>(false);
 
   // Data State
   const [indicators, setIndicators] = useState<DailyIndicator[]>([]);
@@ -1746,6 +1749,8 @@ export default function App() {
                         setIsDoModalOpen(true);
                       }}
                       selectedSpot={selectedSpot}
+                      showDriftExternal={showDriftOnMap}
+                      onToggleDriftExternal={setShowDriftOnMap}
                     />
                 </div>
 
@@ -1781,6 +1786,18 @@ export default function App() {
                 onOpenBulletinModal={() => setIsBulletinModalOpen(true)}
               />
             </div>
+
+            {/* 72-Hour Forward Physical Risk Forecast & Surface Drift Strip */}
+            <ForwardForecastStrip
+              forecast={compute72HourForwardForecast(
+                indicators.length > 0 ? indicators[indicators.length - 1] : null,
+                weatherMap,
+                safeThresholds
+              )}
+              lang={lang}
+              showDriftOnMap={showDriftOnMap}
+              onToggleDriftOnMap={() => setShowDriftOnMap((prev) => !prev)}
+            />
 
             {/* Dedicated 60-Day Risk Score Trend Line Chart (Sharpening / Diminishing Bloom Intensity) */}
             <RiskTrendLineChart

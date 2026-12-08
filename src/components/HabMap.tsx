@@ -113,6 +113,8 @@ interface HabMapProps {
   onSelectSpot?: (spot: ClickedSpotContext) => void;
   onViewDoChart?: (spot: ClickedSpotContext) => void;
   selectedSpot?: ClickedSpotContext | null;
+  showDriftExternal?: boolean;
+  onToggleDriftExternal?: (enabled: boolean) => void;
 }
 
 // Ray-casting point-in-polygon helper
@@ -241,6 +243,8 @@ export const HabMap: React.FC<HabMapProps> = ({
   onSelectSpot,
   onViewDoChart,
   selectedSpot,
+  showDriftExternal,
+  onToggleDriftExternal,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -375,6 +379,23 @@ export const HabMap: React.FC<HabMapProps> = ({
   const [showBBoxes, setShowBBoxes] = useState(true);
   const [showValidationEvents, setShowValidationEvents] = useState(false);
   const [showOceanDrift, setShowOceanDrift] = useState(false);
+
+  // Sync external 72h drift toggle (e.g. from ForwardForecastStrip) with map state
+  useEffect(() => {
+    if (typeof showDriftExternal === 'boolean' && showDriftExternal !== showOceanDrift) {
+      setShowOceanDrift(showDriftExternal);
+    }
+  }, [showDriftExternal]);
+
+  const handleSetShowOceanDrift = useCallback(
+    (next: boolean) => {
+      setShowOceanDrift(next);
+      if (onToggleDriftExternal) {
+        onToggleDriftExternal(next);
+      }
+    },
+    [onToggleDriftExternal]
+  );
   const [satelliteMode, setSatelliteMode] = useState<SatelliteSensorMode>(activeSatelliteMode);
   const [basemapType, setBasemapType] = useState<'osm' | 'ocean' | 'satellite'>('osm');
   const [isLayerDropdownOpen, setIsLayerDropdownOpen] = useState(false);
@@ -2049,7 +2070,10 @@ export const HabMap: React.FC<HabMapProps> = ({
     const windKts = currentIndicator?.windSpeedMean != null ? currentIndicator.windSpeedMean * 1.94384 : 5.0;
     const windBearing = typeof currentIndicator?.windDirectionDominant === 'number' ? currentIndicator.windDirectionDominant : 60;
 
-    const forecast = computeBloomDriftForecast(originLat, originLon, new Date(), windKts, windBearing);
+    const forecast = computeBloomDriftForecast(originLat, originLon, new Date(), windKts, windBearing, {
+      velocityMs: currentIndicator?.oceanCurrentVelocityMax ?? null,
+      directionDeg: currentIndicator?.oceanCurrentDirectionMean ?? null,
+    });
 
     const pathCoords: [number, number][] = [
       [forecast.originLat, forecast.originLon],
@@ -2064,6 +2088,28 @@ export const HabMap: React.FC<HabMapProps> = ({
       opacity: 0.9,
     });
     polyline.addTo(driftTrajectoryGroup);
+
+    // Directional SVG arrowheads at segment midpoints along 24h -> 48h -> 72h drift path
+    for (let i = 0; i < pathCoords.length - 1; i++) {
+      const [lat1, lon1] = pathCoords[i];
+      const [lat2, lon2] = pathCoords[i + 1];
+      const midLat = (lat1 + lat2) / 2;
+      const midLon = (lon1 + lon2) / 2;
+      const stepBearing = forecast.steps[i]?.bearingDeg ?? forecast.currentBearingDeg;
+      const arrowIcon = L.divIcon({
+        className: 'drift-segment-arrow',
+        html: `
+          <div style="transform: rotate(${stepBearing}deg); width: 16px; height: 16px; display: flex; align-items: center; justify-content: center;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#22d3ee" stroke="#083344" stroke-width="2">
+              <path d="M12 2L20 20L12 16L4 20L12 2Z" />
+            </svg>
+          </div>
+        `,
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+      });
+      L.marker([midLat, midLon], { icon: arrowIcon, interactive: false }).addTo(driftTrajectoryGroup);
+    }
 
     // Origin Pin
     const isCustomOrigin = !!selectedSpot;
@@ -2576,7 +2622,7 @@ export const HabMap: React.FC<HabMapProps> = ({
                   <input
                     type="checkbox"
                     checked={showOceanDrift}
-                    onChange={(e) => setShowOceanDrift(e.target.checked)}
+                    onChange={(e) => handleSetShowOceanDrift(e.target.checked)}
                     className="rounded border-slate-600 text-cyan-500 focus:ring-cyan-500 bg-slate-800"
                   />
                   <span className="flex items-center gap-1.5 font-semibold text-cyan-300">

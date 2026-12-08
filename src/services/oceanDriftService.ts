@@ -65,6 +65,7 @@ export interface BloomDriftForecast {
   summaryAdvisoryBM: string;
   threatenedZones: ThreatenedAquacultureZone[];
   leewayIntegrated: boolean;
+  liveCurrentIntegrated?: boolean;
 }
 
 // Known Registered Aquaculture Corridors
@@ -287,18 +288,38 @@ export function computeBloomDriftForecast(
   startLon: number,
   startDate: Date = new Date(),
   windSpeedKnots: number = 5.0,
-  windBearingDeg: number = 60.0
+  windBearingDeg: number = 60.0,
+  liveOceanCurrent?: { velocityMs?: number | null; directionDeg?: number | null }
 ): BloomDriftForecast {
   const initialCurrent = getCoastalOceanCurrent(startLat, startLon, startDate);
   const steps: DriftTrajectoryStep[] = [];
   const hourOffsets = [6, 12, 24, 36, 48, 72];
 
   // Surface Wind Leeway Component: ~3% of surface wind velocity
+  // Meteorological wind direction is FROM bearing -> add 180 deg for water drift TOWARD bearing
   const leewayFactor = 0.03;
   const windSpeedMs = (windSpeedKnots || 5.0) * 0.514444;
-  const windRad = ((windBearingDeg || 60.0) * Math.PI) / 180;
+  const windPushDeg = ((windBearingDeg || 60.0) + 180) % 360;
+  const windRad = (windPushDeg * Math.PI) / 180;
   const windLeewayUMs = windSpeedMs * leewayFactor * Math.sin(windRad);
   const windLeewayVMs = windSpeedMs * leewayFactor * Math.cos(windRad);
+
+  // Live Open-Meteo Marine surface current vector (oceanographic TOWARD bearing)
+  const hasLiveCurrent =
+    typeof liveOceanCurrent?.velocityMs === 'number' &&
+    !isNaN(liveOceanCurrent.velocityMs) &&
+    liveOceanCurrent.velocityMs > 0 &&
+    typeof liveOceanCurrent?.directionDeg === 'number' &&
+    !isNaN(liveOceanCurrent.directionDeg);
+
+  let liveCurUMs = 0;
+  let liveCurVMs = 0;
+  if (hasLiveCurrent) {
+    const liveSpeed = (liveOceanCurrent!.velocityMs as number) * 0.7; // representative mean from daily max
+    const liveRad = ((liveOceanCurrent!.directionDeg as number) * Math.PI) / 180;
+    liveCurUMs = liveSpeed * Math.sin(liveRad);
+    liveCurVMs = liveSpeed * Math.cos(liveRad);
+  }
 
   let curLat = startLat;
   let curLon = startLon;
@@ -307,9 +328,12 @@ export function computeBloomDriftForecast(
     const stepDate = new Date(startDate.getTime() + h * 3600 * 1000);
     const stepCurrent = getCoastalOceanCurrent(curLat, curLon, stepDate);
 
-    // Combine Hydrodynamic Tidal Vector with Wind Leeway
-    const totalUMs = stepCurrent.uMs + windLeewayUMs;
-    const totalVMs = stepCurrent.vMs + windLeewayVMs;
+    // Blend 65% live Open-Meteo Marine surface current + 35% M2 semi-diurnal tidal oscillation + 3% wind leeway
+    const baseUMs = hasLiveCurrent ? 0.65 * liveCurUMs + 0.35 * stepCurrent.uMs : stepCurrent.uMs;
+    const baseVMs = hasLiveCurrent ? 0.65 * liveCurVMs + 0.35 * stepCurrent.vMs : stepCurrent.vMs;
+
+    const totalUMs = baseUMs + windLeewayUMs;
+    const totalVMs = baseVMs + windLeewayVMs;
     const totalSpeedMs = Math.sqrt(totalUMs * totalUMs + totalVMs * totalVMs);
     const stepSpeedKnots = Number((totalSpeedMs * 1.94384).toFixed(2));
 
@@ -436,6 +460,7 @@ export function computeBloomDriftForecast(
     summaryAdvisoryBM: summaryBM,
     threatenedZones,
     leewayIntegrated: true,
+    liveCurrentIntegrated: hasLiveCurrent,
   };
 }
 
