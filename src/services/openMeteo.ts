@@ -386,7 +386,10 @@ export async function fetchOpenMeteoForArea(
     status: hasGlofasData ? 'OK' : 'Stale',
     statusCode: hasGlofasData ? 200 : 404,
     durationMs: Date.now() - t0,
-    dataDate: jpsSummary?.latestObservationIso || observationDate,
+    dataDate:
+      jpsSummary?.provenance === 'jps_publicinfobanjir_live' && jpsSummary.latestObservationIso
+        ? jpsSummary.latestObservationIso
+        : observationDate,
     error: hasGlofasData ? undefined : 'GloFAS and JPS river discharge endpoints unreachable; using rainfall-runoff proxy',
     usedProxy: false,
   });
