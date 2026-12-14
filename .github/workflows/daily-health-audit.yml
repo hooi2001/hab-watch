@@ -1,0 +1,41 @@
+name: Daily Scientific Audit & Live Health Check
+
+on:
+  schedule:
+    # Runs daily at 08:00 AM MYT (00:00 UTC)
+    - cron: '0 0 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'api/**'
+      - 'scripts/**'
+  workflow_dispatch:
+
+jobs:
+  audit-and-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run 5,462-check Scientific & Marine-Mask Audit
+        run: npm test
+
+      - name: Verify Production Build
+        run: npm run build
+
+      - name: Run Live Production Site & Upstream Feed Health Check
+        env:
+          HEALTH_SITE_URL: 'https://hab-watch.vercel.app'
+          MAX_SNAPSHOT_AGE_HOURS: '48'
+        run: node scripts/daily-health-check.mjs
