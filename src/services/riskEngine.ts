@@ -988,24 +988,24 @@ export function computeDailyIndicators(
         riskScore = Math.min(32, riskScore);
       }
 
-      // Case-2 Sparse-Pixel / Turbid-Estuary False-Alarm Guard:
-      // In optically complex muddy coastal waters (e.g. Malacca Strait / river deltas), a handful of
-      // cloud-edge pixels (< 15% valid coverage) with routine background Chl-a (< 5.5 mg/m³) and no
-      // elevated 681 nm fluorescence (FLH) should not escalate to a High-Risk red-tide alarm.
+      // Case-2 Turbid-Estuary / Low-Fluorescence False-Alarm Guard:
+      // In optically complex tropical coastal waters (e.g. Malacca Strait / river deltas),
+      // routine moderate Chl-a (< 5.5 mg/m³) without confirmed 681 nm fluorescence (FLH >= 0.15)
+      // or strong SAR biogenic slick (>= 75%) is frequently river silt / CDOM and should not
+      // escalate to a High-Risk red-tide alarm.
       const isSparseRoutineTurbidPass =
         curr.chlaMedian != null &&
         curr.chlaMedian < 5.5 &&
-        curr.validPixelPct > 0 &&
-        curr.validPixelPct < 15 &&
-        (curr.fliIndex == null || curr.fliIndex < 0.15);
+        (curr.fliIndex == null || curr.fliIndex < 0.15) &&
+        (multiSensor.sarBiogenicSlickProb == null || multiSensor.sarBiogenicSlickProb < 75);
 
       if (isSparseRoutineTurbidPass && riskScore > 45) {
         riskScore = 45;
         reasons.push(
-          'Case-2 Sparse-Pixel Guard: Limited cloud-free coastal pixels (<15% coverage) with routine Chl-a (<5.5 mg/m³) and no confirmed 681 nm fluorescence — capped at Watch (45%) to prevent river-silt false alarms.'
+          'Case-2 Turbid-Water Guard: Routine coastal Chl-a (<5.5 mg/m³) without confirmed 681 nm fluorescence (FLH) — capped at Watch (45%) to prevent river-silt / CDOM false alarms.'
         );
         reasonsBM.push(
-          'Penapis Piksel Terhad Case-2: Liputan piksel satelit bebas awan rendah (<15%) dengan Chl-a rutin (<5.5 mg/m³) tanpa pendarfluor 681 nm — dihadkan pada Waspada (45%) bagi mengelak amaran palsu kelodak sungai.'
+          'Penapis Air Keruh Case-2: Bacaan Chl-a pesisir rutin (<5.5 mg/m³) tanpa pendarfluor 681 nm (FLH) — dihadkan pada Waspada (45%) bagi mengelak amaran palsu kelodak sungai.'
         );
       }
 
