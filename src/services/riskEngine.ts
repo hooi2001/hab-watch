@@ -988,6 +988,27 @@ export function computeDailyIndicators(
         riskScore = Math.min(32, riskScore);
       }
 
+      // Case-2 Sparse-Pixel / Turbid-Estuary False-Alarm Guard:
+      // In optically complex muddy coastal waters (e.g. Malacca Strait / river deltas), a handful of
+      // cloud-edge pixels (< 15% valid coverage) with routine background Chl-a (< 5.5 mg/m³) and no
+      // elevated 681 nm fluorescence (FLH) should not escalate to a High-Risk red-tide alarm.
+      const isSparseRoutineTurbidPass =
+        curr.chlaMedian != null &&
+        curr.chlaMedian < 5.5 &&
+        curr.validPixelPct > 0 &&
+        curr.validPixelPct < 15 &&
+        (curr.fliIndex == null || curr.fliIndex < 0.15);
+
+      if (isSparseRoutineTurbidPass && riskScore > 45) {
+        riskScore = 45;
+        reasons.push(
+          'Case-2 Sparse-Pixel Guard: Limited cloud-free coastal pixels (<15% coverage) with routine Chl-a (<5.5 mg/m³) and no confirmed 681 nm fluorescence — capped at Watch (45%) to prevent river-silt false alarms.'
+        );
+        reasonsBM.push(
+          'Penapis Piksel Terhad Case-2: Liputan piksel satelit bebas awan rendah (<15%) dengan Chl-a rutin (<5.5 mg/m³) tanpa pendarfluor 681 nm — dihadkan pada Waspada (45%) bagi mengelak amaran palsu kelodak sungai.'
+        );
+      }
+
       // If satellite pixels confirm clean water (Chl-a < 1.2 mg/m³ or within/below regional CMEMS seasonal baseline Z <= 0.25 SD),
       // ground truth proves the water column is healthy; weather preconditions are scaled down to baseline.
       if (
