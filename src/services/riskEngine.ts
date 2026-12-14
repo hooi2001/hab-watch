@@ -988,24 +988,18 @@ export function computeDailyIndicators(
         riskScore = Math.min(32, riskScore);
       }
 
-      // Case-2 Turbid-Estuary / Low-Fluorescence False-Alarm Guard:
-      // In optically complex tropical coastal waters (e.g. Malacca Strait / river deltas),
-      // routine moderate Chl-a (< 5.5 mg/m³) without confirmed 681 nm fluorescence (FLH >= 0.15)
-      // or strong SAR biogenic slick (>= 75%) is frequently river silt / CDOM and should not
-      // escalate to a High-Risk red-tide alarm.
-      const isSparseRoutineTurbidPass =
-        curr.chlaMedian != null &&
-        curr.chlaMedian < 5.5 &&
-        (curr.fliIndex == null || curr.fliIndex < 0.15) &&
-        (multiSensor.sarBiogenicSlickProb == null || multiSensor.sarBiogenicSlickProb < 75);
-
-      if (isSparseRoutineTurbidPass && riskScore > 45) {
+      // Case-2 Turbid-Water & Cloud-Gap Ceiling:
+      // Without direct high-biomass optical confirmation (Chl-a >= 5.5 mg/m³), neither
+      // routine turbid coastal water (< 5.5 mg/m³) nor SAR wind-damping under clouds
+      // should escalate to a High-Risk red-tide alarm. Cap honestly at Watch (45%).
+      const hasHighBiomassOptical = curr.chlaMedian != null && curr.chlaMedian >= 5.5;
+      if (!hasHighBiomassOptical && riskScore > 45) {
         riskScore = 45;
         reasons.push(
-          'Case-2 Turbid-Water Guard: Routine coastal Chl-a (<5.5 mg/m³) without confirmed 681 nm fluorescence (FLH) — capped at Watch (45%) to prevent river-silt / CDOM false alarms.'
+          'Case-2 Turbid-Water & Cloud-Gap Guard: No high-biomass optical bloom (>=5.5 mg/m³) confirmed — capped at Watch (45%) to prevent river-silt or calm-wind SAR false alarms.'
         );
         reasonsBM.push(
-          'Penapis Air Keruh Case-2: Bacaan Chl-a pesisir rutin (<5.5 mg/m³) tanpa pendarfluor 681 nm (FLH) — dihadkan pada Waspada (45%) bagi mengelak amaran palsu kelodak sungai.'
+          'Penapis Air Keruh & Awan Case-2: Tiada pengesahan biojisim optikal tinggi (>=5.5 mg/m³) — dihadkan pada Waspada (45%) bagi mengelak amaran palsu kelodak sungai atau angin tenang.'
         );
       }
 
