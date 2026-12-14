@@ -74,7 +74,20 @@ async function run() {
     ];
 
     // Keep only compact valid & latest day rows to keep snapshot file small and fast (< 400KB)
+    // Seed with recent verified passes (last 14 days) from previous snapshot so a single NOAA
+    // server timeout (e.g., pfeg MODIS 8-day hiccup) never wipes out previously verified recent data.
+    const retentionCutoffIso = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .split('T')[0];
+
     const chlaByDate = new Map();
+    for (const prevRow of prevSector.chlaRows || []) {
+      const dateKey = String(prevRow[0] || '').split('T')[0];
+      if (dateKey && dateKey >= retentionCutoffIso && prevRow[3] != null) {
+        if (!chlaByDate.has(dateKey)) chlaByDate.set(dateKey, []);
+        chlaByDate.get(dateKey).push(prevRow);
+      }
+    }
     for (const u of chlaUrls) {
       try {
         await sleep(500); // Polite throttling to prevent ERDDAP 503 rate-limiting
@@ -122,7 +135,7 @@ async function run() {
           byCoord.set(key, row);
         }
       }
-      totalPixelsByDate[d] = byCoord.size;
+      totalPixelsByDate[d] = Math.max(byCoord.size, prevSector.totalPixelsByDate?.[d] || 0);
       for (const row of byCoord.values()) {
         if (row[3] !== null) {
           compactChlaRows.push(row);
@@ -132,6 +145,13 @@ async function run() {
 
     let compactSstRows = [];
     const sstByDate = new Map();
+    for (const prevRow of prevSector.sstRows || []) {
+      const dateKey = String(prevRow[0] || '').split('T')[0];
+      if (dateKey && dateKey >= retentionCutoffIso && prevRow[3] != null) {
+        if (!sstByDate.has(dateKey)) sstByDate.set(dateKey, []);
+        sstByDate.get(dateKey).push(prevRow);
+      }
+    }
     for (const sstUrl of sstUrls) {
       try {
         await sleep(500);
@@ -157,7 +177,11 @@ async function run() {
     }
     const sortedSstDates = Array.from(sstByDate.keys()).sort().slice(-4);
     for (const d of sortedSstDates) {
-      compactSstRows.push(...sstByDate.get(d));
+      const byCoord = new Map();
+      for (const row of sstByDate.get(d) || []) {
+        byCoord.set(`${row[1]},${row[2]}`, row);
+      }
+      compactSstRows.push(...byCoord.values());
     }
 
     const finalChlaRows = compactChlaRows.length > 0 ? compactChlaRows : (prevSector.chlaRows || []);
