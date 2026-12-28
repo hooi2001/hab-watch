@@ -963,6 +963,41 @@ export function computeDailyIndicators(
       }
 
       const calibratedRaw = scoreAcc * globalMultiFactor;
+
+      // 6b. 95th-Percentile Nearshore Coastal Hotspot Detector:
+      // In large coastal-offshore sectors (e.g., Sabah West Coast / Brunei Bay / Kuala Penyu),
+      // hundreds of clean offshore South China Sea pixels dilute the sector median to ~0.6 mg/m³
+      // even when a genuine nearshore red tide spikes to 8-12+ mg/m³ along the coast.
+      // Require >= 10 valid marine pixels AND >= 2 pixels >= 6.0 mg/m³ AND p95 >= 6.5 mg/m³
+      // so single noisy cloud-edge pixels never trigger false alarms.
+      const validCellChlas = (curr.gridCells || [])
+        .map((c) => c.chla)
+        .filter((v): v is number => typeof v === 'number' && !isNaN(v) && v > 0)
+        .sort((a, b) => a - b);
+      const chlaP95 =
+        validCellChlas.length >= 10
+          ? validCellChlas[Math.min(validCellChlas.length - 1, Math.floor(validCellChlas.length * 0.95))]
+          : null;
+      const hotspotPixelCount = validCellChlas.filter((v) => v >= 6.0).length;
+      const hasNearshoreHotspot =
+        !isMacroOverview &&
+        chlaP95 != null &&
+        chlaP95 >= 6.5 &&
+        hotspotPixelCount >= 2;
+
+      const hotspotBoost = hasNearshoreHotspot
+        ? Math.min(22, Math.round(12 + Math.max(0, chlaP95! - 6.5) * 1.2))
+        : 0;
+
+      if (hasNearshoreHotspot) {
+        reasons.push(
+          `Nearshore Coastal Hotspot Detected: 95th-percentile Chl-a reached ${chlaP95!.toFixed(2)} mg/m³ (${hotspotPixelCount} coastal pixels ≥6.0 mg/m³) despite clean offshore median.`
+        );
+        reasonsBM.push(
+          `Titik Panas Pesisir Dikesan: Persentil ke-95 Chl-a mencecah ${chlaP95!.toFixed(2)} mg/m³ (${hotspotPixelCount} piksel pesisir ≥6.0 mg/m³) walaupun median laut lepas rendah.`
+        );
+      }
+
       // 7. Biophysical Logistic Sigmoid S-Curve Calibration (Verhulst Dose-Response Model)
       // Phytoplankton population dynamics follow non-linear sigmoidal thresholds:
       // z0 = 45.0 (transition inflection for coastal sectors), scaleParam = 11.0 (smooth ecological sensitivity)
@@ -970,18 +1005,19 @@ export function computeDailyIndicators(
       const z0 = isMacroOverview ? 56.0 : 45.0;
       const scaleParam = isMacroOverview ? 13.0 : 11.0;
       const macroDamping = isMacroOverview ? 0.78 : 1.0;
-      const sigmoidScore = 100 / (1 + Math.exp(-((calibratedRaw * macroDamping) - z0) / scaleParam));
+      const sigmoidScore = 100 / (1 + Math.exp(-(((calibratedRaw + hotspotBoost) * macroDamping) - z0) / scaleParam));
       // Natural open coastal waters maintain a genuine resting cyst baseline >= 5%
       riskScore = Math.min(100, Math.max(5, Math.round(sigmoidScore)));
 
       // Precondition Ceiling:
       // Meteorological and hydrological preconditions (rain, calm wind, warm sea) create POTENTIAL for blooms,
-      // but WITHOUT direct biological confirmation (high Chl-a >= 3.5, Z-score >= 1.2) or SAR biogenic slick (>= 65%),
+      // but WITHOUT direct biological confirmation (high Chl-a >= 3.5, Z-score >= 1.2, nearshore hotspot) or SAR biogenic slick (>= 65%),
       // weather preconditions alone should not trigger a false Warning (>= 50%).
       // We apply an internal tuned cap (<= 32, below the scoreWatch: 35 threshold) for unverified weather preconditions.
       const hasBiomassConfirmation =
         (hasOpticalChla && chlaZScore != null && chlaZScore >= 1.2) ||
         (curr.chlaMedian != null && curr.chlaMedian >= 3.5) ||
+        hasNearshoreHotspot ||
         (multiSensor.sarBiogenicSlickProb != null && multiSensor.sarBiogenicSlickProb >= 65);
 
       if (!hasBiomassConfirmation) {
@@ -989,10 +1025,10 @@ export function computeDailyIndicators(
       }
 
       // Case-2 Turbid-Water & Cloud-Gap Ceiling:
-      // Without direct high-biomass optical confirmation (Chl-a >= 5.5 mg/m³), neither
+      // Without direct high-biomass optical confirmation (Chl-a >= 5.5 mg/m³ or confirmed nearshore hotspot), neither
       // routine turbid coastal water (< 5.5 mg/m³) nor SAR wind-damping under clouds
       // should escalate to a High-Risk red-tide alarm. Cap honestly at Watch (45%).
-      const hasHighBiomassOptical = curr.chlaMedian != null && curr.chlaMedian >= 5.5;
+      const hasHighBiomassOptical = (curr.chlaMedian != null && curr.chlaMedian >= 5.5) || hasNearshoreHotspot;
       if (!hasHighBiomassOptical && riskScore > 45) {
         riskScore = 45;
         reasons.push(
@@ -1004,10 +1040,12 @@ export function computeDailyIndicators(
       }
 
       // If satellite pixels confirm clean water (Chl-a < 1.2 mg/m³ or within/below regional CMEMS seasonal baseline Z <= 0.25 SD),
-      // ground truth proves the water column is healthy; weather preconditions are scaled down to baseline.
+      // ground truth proves the water column is healthy; weather preconditions are scaled down to baseline
+      // UNLESS a localized nearshore hotspot (>=6.5 mg/m³ p95) is actively present.
       if (
-        (curr.chlaMedian != null && (curr.chlaMedian < 1.2 || (chlaZScore != null && chlaZScore <= 0.25))) ||
-        (curr.chlaMedian == null && !hasBiomassConfirmation && runningWindStagnation <= 3)
+        !hasNearshoreHotspot &&
+        ((curr.chlaMedian != null && (curr.chlaMedian < 1.2 || (chlaZScore != null && chlaZScore <= 0.25))) ||
+          (curr.chlaMedian == null && !hasBiomassConfirmation && runningWindStagnation <= 3))
       ) {
         riskScore = Math.min(25, Math.round(riskScore * 0.36));
       }

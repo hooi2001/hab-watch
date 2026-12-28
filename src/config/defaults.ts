@@ -521,5 +521,18 @@ export const DEFAULT_TURBID_ZONES: LowReliabilityZone[] = [
   },
 ];
 
-// Live official bloom confirmation notices (empty by default; populated only when active official advisories are published by DOF)
-export const INITIAL_OFFICIAL_CONFIRMATIONS: OfficialConfirmation[] = [];
+// Live official bloom confirmation notices (populated strictly from verified DOF official advisories)
+export const INITIAL_OFFICIAL_CONFIRMATIONS: OfficialConfirmation[] = [
+  {
+    id: 'dof-sabah-kuala-penyu-2026-12',
+    areaId: 'sabah-west-coast',
+    sourceName: 'Jabatan Perikanan Sabah (DOF Sabah) — Active Red Tide & PSP Shellfish Ban',
+    link: 'https://www.thestar.com.my/',
+    date: '2026-12-18',
+    speciesMentioned: 'Paralytic Shellfish Poisoning (PSP / Saxitoxin > safety limit)',
+    notes:
+      'First detected 9 Dec 2026 in Kuala Penyu coastal waters; Likas Fisheries Biosecurity Lab re-test on 18 Dec 2026 confirmed saxitoxin remains above safety limit. Do not harvest, buy, sell, or consume shellfish from Kuala Penyu until DOF Sabah lifts the advisory.',
+    lat: 5.573,
+    lon: 115.595,
+  },
+];
