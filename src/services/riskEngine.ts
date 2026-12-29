@@ -1050,6 +1050,29 @@ export function computeDailyIndicators(
         riskScore = Math.min(25, Math.round(riskScore * 0.36));
       }
 
+      // Satellite-Age Softening Rule (NOAA Latency / Multi-Day Cloud Persistence Guard):
+      // If a high-risk optical reading is >= 4 days old without a fresh confirming clear-sky pass,
+      // progressively soften confidence so a stale pre-cloud plume does not stay pinned at 99% High Risk.
+      if (
+        !isMacroOverview &&
+        curr.opticalPassAgeDays != null &&
+        curr.opticalPassAgeDays >= 4 &&
+        riskScore > 65
+      ) {
+        const ageDecay = curr.opticalPassAgeDays >= 5 ? 0.72 : 0.85;
+        const capForAgedPass = curr.opticalPassAgeDays >= 5 ? 58 : 68;
+        const softened = Math.min(capForAgedPass, Math.round(riskScore * ageDecay));
+        if (softened < riskScore) {
+          riskScore = softened;
+          reasons.push(
+            `Satellite-Age Softening (${curr.opticalPassAgeDays}d old pass): No fresh clear-sky pass in ${curr.opticalPassAgeDays} days — softened out of High Risk until next confirmed satellite pass.`
+          );
+          reasonsBM.push(
+            `Pelarasan Usia Satelit (${curr.opticalPassAgeDays} hari): Tiada imbasan bebas awan baharu selama ${curr.opticalPassAgeDays} hari — risiko diredakan sementara menunggu imbasan satelit terkini.`
+          );
+        }
+      }
+
       globalPriorScore = riskScore;
 
       // Classify alert level with 48-Hour Alert Persistence & Confirmation Gate
